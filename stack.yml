@@ -3,7 +3,7 @@ version: '3.9'
 services:
   marlon:
     image: ghcr.io/marlon1007/ci-cd-taller7:1.0.0
-    network:
+    networks:
       - traefik-public
     deploy:
       replicas: 1
