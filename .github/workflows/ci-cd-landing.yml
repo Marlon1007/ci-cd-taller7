@@ -49,6 +49,7 @@ jobs:
         script: |
           echo "Conexión SSH exitosa"
           ls
+
     - name: pasar archivos via scp
       uses: appleboy/scp-action@v1
       with:
@@ -56,5 +57,18 @@ jobs:
         username: ${{ secrets.VPS_USER }}
         password: ${{ secrets.VPS_PASSWORD }}
         port: ${{ secrets.VPS_SSH_PORT }}
-        source: "Dockerfile, requirements.txt"
+        source: "Dockerfile, stack.yml"
         target: "/home/${{ secrets.VPS_USER }}/python"
+
+    - name: Desplegar servicios
+      uses: appleboy/ssh-action@v1
+      with:
+        host: ${{ secrets.VPS_HOST }}
+        username: ${{ secrets.VPS_USER }}
+        password: ${{ secrets.VPS_PASSWORD }}
+        port: ${{ secrets.VPS_SSH_PORT }}
+        script: |
+          echo "Desplegando servicios"
+          cd ~/python
+          docker pull ghcr.io/marlon1007/ci-cd-taller7:1.0.0
+          docker stack deploy -c stack.yml cuartoa

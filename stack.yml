@@ -1,0 +1,26 @@
+version: '3.9'
+
+services:
+  marlon:
+    image: ghcr.io/marlon1007/ci-cd-taller7:1.0.0
+    network:
+      - traefik-public
+    deploy:
+      replicas: 1
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.marlon.entrypoints=http"
+        - "traefik.http.routers.marlon.rule=Host(`marlon.byronrm.com`)"
+        - "traefik.http.middlewares.marlon-https-redirect.redirectscheme.scheme=https"
+        - "traefik.http.routers.marlon.middlewares=marlon-https-redirect"
+        - "traefik.http.routers.marlon-secure.entrypoints=https"
+        - "traefik.http.routers.marlon-secure.rule=Host(`marlon.byronrm.com`)"
+        - "traefik.http.routers.marlon-secure.tls=true"
+        - "traefik.http.routers.marlon-secure.tls.certresolver=http"
+        - "traefik.http.routers.marlon-secure.service=marlon"
+        - "traefik.http.services.marlon.loadbalancer.server.port=5000"
+        - "traefik.docker.network=traefik-public"
+
+networks:
+  traefik-public:
+    external: true
